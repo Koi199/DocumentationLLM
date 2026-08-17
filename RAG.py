@@ -126,18 +126,32 @@ def build_context(chunks):
         ctx += f"### {c.get('header', '')}\n"
         ctx += f"{c.get('content', '')}\n\n"
 
-        if c.get("tables"):
-            for t in c["tables"]:
-                ctx += "Table:\n"
-                for row in t.get("table", []):
-                    ctx += " | ".join(row) + "\n"
-                ctx += "\n"
+        # Handle tables safely
+        tables = c.get("tables", [])
+        for t in tables:
+            # Case 1: dict with "table"
+            if isinstance(t, dict) and "table" in t:
+                rows = t["table"]
+
+            # Case 2: already a list of rows
+            elif isinstance(t, list):
+                rows = t
+
+            else:
+                continue
+
+            ctx += "Table:\n"
+            for row in rows:
+                # Convert all cells to strings safely
+                safe_row = [str(cell) if cell is not None else "" for cell in row]
+                ctx += " | ".join(safe_row) + "\n"
+            ctx += "\n"
+
 
         source = c.get("url", f"PDF page {c.get('page_num', '?')}")
         ctx += f"[Source: {source}]\n\n"
 
     return ctx.strip()
-
 
 # ============================================================
 # LLM ANSWER GENERATOR (PLACEHOLDER)
