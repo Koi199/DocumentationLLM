@@ -1,4 +1,4 @@
-from pdfprocessingfuncs import ingest
+from DocIngest_Chunk import ingest
 
 # ============================================================
 # Helper: pretty-print chunks
